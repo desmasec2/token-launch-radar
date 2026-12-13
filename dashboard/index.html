@@ -1,87 +1,110 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<title>Token Launch Radar — pre-token protocols by implied value</title>
+<meta name="description" content="198 pre-token protocols ranked by a held-out-validated size-curve model, with full 758-protocol coverage and honest error bars.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="masthead-in">
+<header class="topbar">
+  <div class="wrap topbar-in">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span class="brand-mark" aria-hidden="true"></span>
       <div>
-        <h1>TOKEN LAUNCH RADAR</h1>
-        <p class="tagline">Protocols whose token is still to come, ranked by what that launch could be worth.</p>
+        <p class="eyebrow">Token Launch Radar · v2</p>
+        <h1>Pre-token protocols, ranked by implied value</h1>
       </div>
     </div>
-    <div class="stats" id="stats"></div>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" data-nav="board">Board</button>
+      <button type="button" data-nav="validation">Validation</button>
+      <button type="button" data-nav="coverage">Coverage</button>
+    </nav>
   </div>
+  <div class="wrap meta-strip" id="meta-strip" aria-label="Snapshot summary"></div>
 </header>
 
-<main>
-  <section class="method" id="method">
-    <h2>How the board is built</h2>
-    <p id="method-text"></p>
-  </section>
-
-  <section id="board-view">
-    <div class="controls">
+<main class="wrap">
+  <section id="view-board" class="view" aria-label="Ranked board">
+    <div class="honesty" id="honesty"></div>
+    <div class="controls card">
       <label class="ctl grow">Search
-        <input id="q" type="search" placeholder="Protocol name…" autocomplete="off">
+        <input id="q" type="search" placeholder="Name, slug, category, chain…" autocomplete="off">
       </label>
       <label class="ctl">Category
-        <select id="cat"></select>
+        <select id="f-category"><option value="">All categories</option></select>
       </label>
-      <label class="ctl">Chain
-        <select id="chain"></select>
-      </label>
-      <label class="ctl">Sort by
-        <select id="sort">
-          <option value="rank">Implied value (rank)</option>
-          <option value="tvl">TVL</option>
-          <option value="change">7-day TVL change</option>
-          <option value="multiple">Implied × TVL</option>
-          <option value="name">Name A–Z</option>
-        </select>
+      <label class="ctl">Farm verdict
+        <select id="f-verdict"><option value="">All verdicts</option></select>
       </label>
       <label class="ctl check">
-        <input id="watch" type="checkbox"> Watchlist only
+        <input id="f-watch" type="checkbox"> Watchlist only
       </label>
-      <p class="count" id="count"></p>
+      <p class="ctl count" id="board-count" role="status"></p>
     </div>
-    <div class="table-wrap">
-      <table id="board">
-        <thead>
-          <tr>
-            <th class="num">#</th>
+    <div class="card table-card">
+      <div class="scroll board-scroll">
+        <table class="board" id="board-table">
+          <thead><tr>
+            <th><button type="button" data-sort="rank">Rank</button></th>
             <th>Protocol</th>
             <th>Category</th>
-            <th>Chains</th>
-            <th class="num">TVL</th>
+            <th class="num"><button type="button" data-sort="tvl">TVL</button></th>
             <th class="num">7d</th>
-            <th class="num">Implied value</th>
-            <th class="num">× TVL</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+            <th class="num"><button type="button" data-sort="value">Implied value</button></th>
+            <th class="num">Multiple</th>
+            <th class="num"><button type="button" data-sort="peerShare">Peer token share</button></th>
+            <th class="num"><button type="button" data-sort="netPerHour">Net / hour</button></th>
+            <th>Verdict</th>
+          </tr></thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">Click a row for the full derivation, peer context, and farm plan. Peer share is descriptive context only — not a launch probability. Net/hour is a gross scenario before launch probability and dilution (see detail).</p>
     </div>
-    <p class="empty" id="empty" hidden>No protocol matches those filters. Loosen one and the radar sweeps again.</p>
   </section>
 
-  <section id="detail-view" hidden></section>
+  <section id="view-detail" class="view" aria-label="Protocol detail" hidden>
+    <button type="button" class="back" id="back-btn">← Back to board</button>
+    <div id="detail"></div>
+  </section>
 
-  <footer>
-    <p>Implied value is this board's own model claim — what a launch could be worth if the protocol's record
-    stayed as the snapshot holds it. It is not a prediction that a token will be issued, or when.
-    Data: a sealed DefiLlama snapshot; a protocol is listed as recording no token when DefiLlama's record
-    carries none, which is not proof it has none.</p>
-  </footer>
+  <section id="view-validation" class="view" aria-label="Model validation" hidden>
+    <div id="validation"></div>
+  </section>
+
+  <section id="view-coverage" class="view" aria-label="Universe coverage" hidden>
+    <div id="coverage-summary"></div>
+    <div class="controls card">
+      <label class="ctl grow">Search universe
+        <input id="cov-q" type="search" placeholder="Name, slug, category, reason…" autocomplete="off">
+      </label>
+      <label class="ctl">Status
+        <select id="cov-status">
+          <option value="">All statuses</option>
+          <option value="ranked">Ranked</option>
+          <option value="screened">Screened out</option>
+          <option value="token-usable">Has usable token</option>
+          <option value="token-recorded">Token recorded, unusable</option>
+        </select>
+      </label>
+      <p class="ctl count" id="cov-count" role="status"></p>
+    </div>
+    <div class="card table-card">
+      <div class="scroll cov-scroll">
+        <table class="coverage">
+          <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th>Status</th><th>Reason</th></tr></thead>
+          <tbody id="cov-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
 </main>
-
-<script src="../data.js"></script>
+<script src="data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
